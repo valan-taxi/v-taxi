@@ -102,7 +102,7 @@ export function JoinHero({
   primaryLabel,
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#8e0303] via-[#b3160c] to-[#d32014] pb-32 pt-14 text-white sm:pt-20 lg:pb-40 lg:pt-24">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#8a0627] via-[#b30832] to-[#da0a3d] pb-32 pt-14 text-white sm:pt-20 lg:pb-40 lg:pt-24">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <img
           src="/images/hero/hero-tamil-nadu-desktop.webp"
@@ -111,12 +111,12 @@ export function JoinHero({
           loading="eager"
           decoding="async"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#8e0303]/90 via-[#b3160c]/85 to-[#d32014]/80" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#8a0627]/90 via-[#b30832]/85 to-[#da0a3d]/80" />
         <div className="bg-dots absolute inset-0 opacity-25" />
         <div className="bg-grid-dark absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000,transparent)]" />
         <div className="aurora -left-24 -top-32 h-[460px] w-[620px] bg-white/10" />
         <div
-          className="aurora right-[-120px] top-10 h-[420px] w-[520px] bg-amber-400/25"
+          className="aurora right-[-120px] top-10 h-[420px] w-[520px] bg-rose-400/25"
           style={{ animationDelay: "-8s" }}
         />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/20 to-transparent" />
@@ -427,7 +427,7 @@ export function ApplySection({ eyebrow, title, accent, description, children }) 
   return (
     <section
       id="apply"
-      className="relative scroll-mt-24 overflow-hidden bg-white py-20 sm:py-28"
+      className="relative scroll-mt-24 overflow-hidden bg-white pb-16 pt-10 sm:pb-24 sm:pt-14"
     >
       <div className="pointer-events-none absolute left-1/2 top-0 h-[320px] w-[900px] -translate-x-1/2 bg-radial-fade" />
       <div className="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">

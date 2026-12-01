@@ -240,18 +240,6 @@ export default function DriverPage() {
 
   return (
     <>
-      <JoinHero
-        crumb="Become a Driver"
-        eyebrow="Chauffeur opportunities · Tamil Nadu"
-        ghost="DRIVER"
-        title="Don't own a car?"
-        accent="The door is open."
-        text="Work as a V TAXI chauffeur. We provide training and guidance, and you bring the professionalism that makes every ride special."
-        chips={HERO_CHIPS}
-        highlights={HERO_HIGHLIGHTS}
-        primaryLabel="Apply as a driver"
-      />
-
       <ApplySection
         eyebrow="Driver application"
         title="Submit your"
@@ -268,6 +256,18 @@ export default function DriverPage() {
           whatsappIntro="Hi V TAXI, I just applied as a DRIVER on your website."
         />
       </ApplySection>
+
+      <JoinHero
+        crumb="Become a Driver"
+        eyebrow="Chauffeur opportunities · Tamil Nadu"
+        ghost="DRIVER"
+        title="Don't own a car?"
+        accent="The door is open."
+        text="Work as a V TAXI chauffeur. We provide training and guidance, and you bring the professionalism that makes every ride special."
+        chips={HERO_CHIPS}
+        highlights={HERO_HIGHLIGHTS}
+        primaryLabel="Apply as a driver"
+      />
 
       <IntroBlock
         eyebrow="Drive with V TAXI"

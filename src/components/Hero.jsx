@@ -27,7 +27,7 @@ export default function Hero({ onOpenEnquiry }) {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-gradient-to-br from-[#8e0303] via-[#b3160c] to-[#d32014] text-white pt-16 pb-24 sm:pt-20 lg:pt-28 lg:pb-36 shadow-inner"
+      className="relative overflow-hidden bg-gradient-to-br from-[#8a0627] via-[#b30832] to-[#da0a3d] text-white pt-16 pb-24 sm:pt-20 lg:pt-28 lg:pb-36 shadow-inner"
     >
       {/* Cinematic background with Tamil Nadu photography */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -47,12 +47,12 @@ export default function Hero({ onOpenEnquiry }) {
             height="1152"
           />
         </picture>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#8e0303]/90 via-[#b3160c]/85 to-[#d32014]/80" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#8a0627]/90 via-[#b30832]/85 to-[#da0a3d]/80" />
         <div className="absolute inset-0 bg-dots opacity-25" />
         <div className="absolute inset-0 bg-grid-dark opacity-20 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000,transparent)]" />
         <div className="aurora bg-white/10 w-[620px] h-[460px] -top-32 -left-24" />
         <div
-          className="aurora bg-amber-400/25 w-[520px] h-[420px] top-10 right-[-120px]"
+          className="aurora bg-rose-400/25 w-[520px] h-[420px] top-10 right-[-120px]"
           style={{ animationDelay: "-8s" }}
         />
         <div

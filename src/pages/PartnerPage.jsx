@@ -240,18 +240,6 @@ export default function PartnerPage() {
 
   return (
     <>
-      <JoinHero
-        crumb="Become a Partner"
-        eyebrow="Fleet partner programme · Tamil Nadu"
-        ghost="PARTNER"
-        title="Have a fleet?"
-        accent="Join with us."
-        text="Attach your cabs to V TAXI and help us deliver a world-class taxi experience to every customer across Tamil Nadu."
-        chips={HERO_CHIPS}
-        highlights={HERO_HIGHLIGHTS}
-        primaryLabel="Apply as a partner"
-      />
-
       <ApplySection
         eyebrow="Partner application"
         title="Submit your"
@@ -268,6 +256,18 @@ export default function PartnerPage() {
           whatsappIntro="Hi V TAXI, I just applied as a fleet PARTNER on your website."
         />
       </ApplySection>
+
+      <JoinHero
+        crumb="Become a Partner"
+        eyebrow="Fleet partner programme · Tamil Nadu"
+        ghost="PARTNER"
+        title="Have a fleet?"
+        accent="Join with us."
+        text="Attach your cabs to V TAXI and help us deliver a world-class taxi experience to every customer across Tamil Nadu."
+        chips={HERO_CHIPS}
+        highlights={HERO_HIGHLIGHTS}
+        primaryLabel="Apply as a partner"
+      />
 
       <IntroBlock
         eyebrow="Partner with V TAXI"
