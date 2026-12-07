@@ -163,6 +163,8 @@ export default function ApplicationForm({
   const [submitError, setSubmitError] = useState("");
   const [shake, setShake] = useState(false);
   const [delivered, setDelivered] = useState(false);
+  const [referenceCode, setReferenceCode] = useState("");
+  const [websiteUrl, setWebsiteUrl] = useState("");
   const refs = useRef({});
 
   const runValidation = (name, value) => {
@@ -214,22 +216,28 @@ export default function ApplicationForm({
     setSubmitError("");
     setStatus("sending");
     try {
-      const payload = Object.fromEntries(
-        fields.map((f) => [
-          f.name,
-          f.name === "mobile"
-            ? normalizeMobile(values[f.name])
-            : values[f.name].trim(),
-        ]),
-      );
+      const payload = {
+        ...Object.fromEntries(
+          fields.map((f) => [
+            f.name,
+            f.name === "mobile"
+              ? normalizeMobile(values[f.name])
+              : values[f.name].trim(),
+          ]),
+        ),
+        consent,
+        website_url: websiteUrl,
+      };
       const result = await submitApplication(kind, payload);
       setDelivered(result.delivered);
+      setReferenceCode(result.referenceCode || "");
       setStatus("done");
       confetti({ particleCount: 110, spread: 75, origin: { y: 0.55 } });
-    } catch {
+    } catch (err) {
       setStatus("idle");
       setSubmitError(
-        "We couldn't send your application. Please check your connection and try again, or call our office.",
+        err?.message ||
+          "We couldn't send your application. Please check your connection and try again, or call our office.",
       );
     }
   };
@@ -268,6 +276,11 @@ export default function ApplicationForm({
         <h3 className="mt-6 font-display text-2xl text-navy-900">
           {successTitle}
         </h3>
+        {referenceCode && (
+          <p className="mt-2 inline-block rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-bold text-emerald-700">
+            Reference ID: {referenceCode}
+          </p>
+        )}
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
           {successText}
           {!delivered && (
@@ -315,6 +328,19 @@ export default function ApplicationForm({
       noValidate
       className={`space-y-6 p-6 sm:p-10 ${shake ? "form-shake" : ""}`}
     >
+      <div className="hidden" aria-hidden="true">
+        <label>
+          Website
+          <input
+            type="text"
+            name="website_url"
+            tabIndex={-1}
+            autoComplete="off"
+            value={websiteUrl}
+            onChange={(e) => setWebsiteUrl(e.target.value)}
+          />
+        </label>
+      </div>
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
         {fields.map((f) => (
           <Field

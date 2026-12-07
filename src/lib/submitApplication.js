@@ -1,38 +1,60 @@
 /**
- * Sends a partner / driver application.
- *
- * If `VITE_APPLICATION_ENDPOINT` is set (e.g. a Formspree / Google Apps
- * Script / own API URL) the application is POSTed there as JSON.
- * When it is not configured the call resolves immediately so the page keeps
- * working; the success screen then hands the details to the booking office
- * over WhatsApp.
+ * Public website submission API clients.
+ * Connects public forms directly to the persistent backend database.
  */
-export async function submitApplication(kind, values) {
-  const endpoint = import.meta.env?.VITE_APPLICATION_ENDPOINT;
 
-  if (!endpoint) {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    return { delivered: false };
-  }
-
+async function postJson(url, payload) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
 
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        type: kind,
-        submittedAt: new Date().toISOString(),
-        source: window.location.href,
-        ...values,
-      }),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
       signal: controller.signal,
     });
-    if (!res.ok) throw new Error(`Request failed (${res.status})`);
-    return { delivered: true };
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      err.referenceCode = data.referenceCode;
+      throw err;
+    }
+    return data;
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function submitEnquiry(values) {
+  const data = await postJson("/api/public/enquiries", {
+    ...values,
+    submittedAt: new Date().toISOString(),
+  });
+  return { delivered: true, ...data };
+}
+
+export async function submitApplication(kind, values) {
+  const endpoint =
+    kind === "partner" ? "/api/public/partners" : "/api/public/drivers";
+  const data = await postJson(endpoint, {
+    type: kind,
+    submittedAt: new Date().toISOString(),
+    source: typeof window !== "undefined" ? window.location.href : "",
+    ...values,
+  });
+  return { delivered: true, ...data };
+}
+
+export async function submitContact(values) {
+  const data = await postJson("/api/public/contacts", {
+    ...values,
+    submittedAt: new Date().toISOString(),
+  });
+  return { delivered: true, ...data };
 }

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Send, CheckCircle2, Phone, MessageSquare } from "lucide-react";
+import { Send, Phone, MessageSquare, AlertCircle, Loader2 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { BOOKING_OFFICE, ALL_OFFICES } from "../data/landingData";
+import { submitEnquiry } from "../lib/submitApplication";
+import { normalizeMobile, v } from "./join/ApplicationForm";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
 import { GroupTitle, SelectField, TextField, textareaBase } from "./formUI";
@@ -18,6 +20,10 @@ export default function EnquiryForm({ initialData = null }) {
   const [passengers, setPassengers] = useState("3-4 Passengers");
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(true);
+  const [websiteUrl, setWebsiteUrl] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [referenceCode, setReferenceCode] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
@@ -32,20 +38,67 @@ export default function EnquiryForm({ initialData = null }) {
       setMessage(`Interested in offer: ${initialData.specialOffer}`);
   }, [initialData]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!consent) return;
-    setIsSubmitted(true);
-    confetti({ particleCount: 90, spread: 70, origin: { y: 0.5 } });
+    if (submitting || !consent) return;
+
+    const nameErr = v.name(name);
+    if (nameErr) {
+      setSubmitError(nameErr);
+      return;
+    }
+    const mobileErr = v.mobile(mobile);
+    if (mobileErr) {
+      setSubmitError(mobileErr);
+      return;
+    }
+    const emailErr = v.email(false)(email);
+    if (emailErr) {
+      setSubmitError(emailErr);
+      return;
+    }
+
+    setSubmitError("");
+    setSubmitting(true);
+    try {
+      const res = await submitEnquiry({
+        name: name.trim(),
+        mobile: normalizeMobile(mobile),
+        email: email.trim(),
+        district: pickupCity,
+        pickupCity,
+        destination,
+        travelDate,
+        tripType,
+        preferredVehicle,
+        passengers,
+        message: message.trim(),
+        consent,
+        source: "Home Enquiry Form",
+        website_url: websiteUrl,
+      });
+      setReferenceCode(res.referenceCode || "");
+      setIsSubmitted(true);
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.5 } });
+    } catch (err) {
+      setSubmitError(
+        err?.message ||
+          "We couldn't save your enquiry right now. Please try again or call our office.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setIsSubmitted(false);
+    setReferenceCode("");
+    setSubmitError("");
     setMessage("");
   };
 
   const waHref = `https://wa.me/${BOOKING_OFFICE.whatsapp}?text=${encodeURIComponent(
-    `Hi V TAXI, I just registered on your website. Name: ${name || "-"}, Route: ${pickupCity} to ${destination}`,
+    `Hi V TAXI, I just registered on your website.${referenceCode ? ` Ref: ${referenceCode},` : ""} Name: ${name || "-"}, Route: ${pickupCity} to ${destination}`,
   )}`;
 
   return (
@@ -70,6 +123,21 @@ export default function EnquiryForm({ initialData = null }) {
         >
           {!isSubmitted ? (
             <form onSubmit={handleSubmit} className="space-y-8 p-6 sm:p-10">
+              {/* Honeypot spam trap */}
+              <div className="hidden" aria-hidden="true">
+                <label>
+                  Website
+                  <input
+                    type="text"
+                    name="website_url"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                  />
+                </label>
+              </div>
+
               <div>
                 <GroupTitle>Your details</GroupTitle>
                 <div className="space-y-4">
@@ -207,14 +275,33 @@ export default function EnquiryForm({ initialData = null }) {
                 </span>
               </label>
 
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
               <div>
                 <button
                   type="submit"
-                  disabled={!consent}
+                  disabled={!consent || submitting}
                   className="btn-shine flex h-12 w-full items-center justify-center gap-2 rounded-xl v-gradient-crimson text-sm font-extrabold text-white shadow-glow-crimson transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Send className="h-4 w-4" />
-                  Register my interest
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Submitting enquiry…
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      Register my interest
+                    </>
+                  )}
                 </button>
                 <p className="mt-2.5 text-center text-[11px] text-slate-400">
                   Used only to follow up on this enquiry. No spam.
@@ -237,6 +324,11 @@ export default function EnquiryForm({ initialData = null }) {
               <h3 className="mt-5 font-display text-2xl text-navy-900">
                 Enquiry received
               </h3>
+              {referenceCode && (
+                <p className="mt-2 inline-block rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-bold text-emerald-700">
+                  Reference ID: {referenceCode}
+                </p>
+              )}
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
                 Thank you for choosing V TAXI. Our booking office will review
                 your route ({pickupCity} → {destination}) and contact you

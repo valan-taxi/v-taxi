@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
 import ScrollProgress from "./components/ScrollProgress";
 import Marquee from "./components/Marquee";
@@ -23,6 +23,8 @@ import JoinTeaser from "./components/JoinTeaser";
 import PartnerPage from "./pages/PartnerPage";
 import DriverPage from "./pages/DriverPage";
 import { useLocation } from "./lib/router";
+
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 const MARQUEE_ITEMS = [
   "Local City Rides",
@@ -85,11 +87,13 @@ function HomePage({ onOpenEnquiry, modalData }) {
 
 export default function App() {
   const { path, hash } = useLocation();
+  const isAdminRoute = path === "/admin" || path.startsWith("/admin/");
   const Page = ROUTES[path];
 
   // Scroll handling on navigation: hash or section route target, otherwise top.
   const firstRender = useRef(true);
   useEffect(() => {
+    if (isAdminRoute) return;
     const isFirst = firstRender.current;
     firstRender.current = false;
     const targetId = hash || SECTION_ROUTES[path];
@@ -108,7 +112,7 @@ export default function App() {
     };
     timer = setTimeout(attempt, 60);
     return () => clearTimeout(timer);
-  }, [path, hash]);
+  }, [path, hash, isAdminRoute]);
 
   const [modalOpen, setModalOpen] = useState(
     () =>
@@ -123,6 +127,20 @@ export default function App() {
   };
 
   const handleCloseEnquiry = () => setModalOpen(false);
+
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-slate-50 flex items-center justify-center text-xs text-slate-500">
+            Loading V TAXI Admin Portal…
+          </div>
+        }
+      >
+        <AdminApp />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-crimson-600 selection:text-white font-sans antialiased">
